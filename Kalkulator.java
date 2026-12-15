@@ -15,7 +15,15 @@ public class Kalkulator {
 
         return wynik;
     }
-    public static int Nadzisietny(String liczba, int system){
-        return 0;
+    public static int Nadzisietny(String liczba, int system)
+    {
+        liczba = liczba.toUpperCase();
+        int wynik = 0;
+        for(int i = 0; i < liczba.length();i++) {
+            char znak = liczba.charAt(i);
+            int cyfra = ZNAKI.indexOf(znak);
+            wynik = wynik * system + cyfra;
+        }
+        return wynik;
     }
 }
