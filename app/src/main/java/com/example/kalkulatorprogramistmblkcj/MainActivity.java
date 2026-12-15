@@ -1,9 +1,13 @@
 package com.example.kalkulatorprogramistmblkcj;
 
 import android.os.Bundle;
+import android.view.View;
+import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
 import android.widget.Spinner;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -12,11 +16,12 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
 
-    private static final String ZNAKI = "0123456789ABCDE";
+    private static final String ZNAKI = "0123456789ABCDEF";
     private TextView tvWynik;
     private Spinner spZ;
     private Spinner spNa;
@@ -47,10 +52,7 @@ public class MainActivity extends AppCompatActivity {
         spNa = findViewById(R.id.spNa);
 
 
-        List<String> systemy = new ArrayList<>();
-        for (int system = 2; system <= 16; system++) {
-            systemy.add(String.valueOf(system));
-        }
+        List<String> systemy = Arrays.asList("2", "8", "10", "16");
 
         ArrayAdapter<String> adapter = new ArrayAdapter<>(
                 this,
@@ -60,6 +62,87 @@ public class MainActivity extends AppCompatActivity {
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spZ.setAdapter(adapter);
         spNa.setAdapter(adapter);
+
+        for (int i = 0; i < buttonsIDs.length; i++) {
+            Button button = findViewById(buttonsIDs[i]);
+            final int wartoscCyfry = i;
+
+            button.setOnClickListener(view -> dodajCyfre(wartoscCyfry));
+        }
+
+        spZ.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(
+                    AdapterView<?> parent,
+                    View view,
+                    int position,
+                    long id
+            ) {
+                int nowySystem = pobierzSystem(spZ);
+
+                if (poprzedniSystemWejsciowy != -1
+                        && poprzedniSystemWejsciowy != nowySystem) {
+                    wyczyscWartosc();
+                }
+
+                poprzedniSystemWejsciowy = nowySystem;
+                aktualizujPrzyciski();
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+                aktualizujPrzyciski();
+            }
+        });
+
+        findViewById(R.id.btnOblicz).setOnClickListener(view -> oblicz());
+        findViewById(R.id.btnWyczysc).setOnClickListener(view -> wyczyscWartosc());
+        aktualizujPrzyciski();
+    }
+    private int pobierzSystem(Spinner spinner) {
+        return Integer.parseInt(spinner.getSelectedItem().toString());
+    }
+    private void aktualizujPrzyciski() {
+        if (spZ.getSelectedItem() == null) {
+            return;
+        }
+
+        int systemWejsciowy = pobierzSystem(spZ);
+
+        for (int i = 0; i < buttonsIDs.length; i++) {
+            Button button = findViewById(buttonsIDs[i]);
+            button.setEnabled(i < systemWejsciowy);
+        }
+    }
+    private void dodajCyfre(int wartoscCyfry) {
+        if (pokazanoWynik) {
+            wpisanaLiczba = "";
+            pokazanoWynik = false;
+        }
+
+        wpisanaLiczba += ZNAKI.charAt(wartoscCyfry);
+        tvWynik.setText(wpisanaLiczba);
+    }
+    private void oblicz() {
+        if (wpisanaLiczba.isEmpty()) {
+            Toast.makeText(this, "Wpisz liczbe", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        int systemWejsciowy = pobierzSystem(spZ);
+        int systemWyjsciowy = pobierzSystem(spNa);
+
+        long liczba = Long.parseLong(wpisanaLiczba, systemWejsciowy);
+        String wynik = Long.toString(liczba, systemWyjsciowy).toUpperCase();
+
+        tvWynik.setText(wynik);
+        pokazanoWynik = true;
+
     }
 
+    private void wyczyscWartosc() {
+        wpisanaLiczba = "";
+        pokazanoWynik = false;
+        tvWynik.setText("");
+    }
 }
